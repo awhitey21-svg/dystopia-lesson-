@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Vault-Ready Lesson — Dystopia Short Answer (Monroe Board Slides)</title>
+  <style>
+    :root{
+      --bg:#070a0f;
+      --panel:#0f151f;
+      --card:#111a27;
+      --ink:#eaf0ff;
+      --muted:#a9b6d2;
+      --amber:#ffd27c;
+      --pip:#7cc4ff;
+      --pip2:#a9ffb1;
+      --line:rgba(255,255,255,.14);
+      --shadow: 0 18px 44px rgba(0,0,0,.55);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      color:var(--ink);
+      background:
+        radial-gradient(1100px 780px at 20% 5%, rgba(124,196,255,.14), transparent 55%),
+        radial-gradient(980px 760px at 85% 18%, rgba(255,210,124,.10), transparent 55%),
+        linear-gradient(180deg, #05070c 0%, #070a0f 55%, #05070c 100%);
+      overflow:hidden; /* presentation mode: no scroll */
+    }
+    a{color:var(--pip); text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    /* Top HUD */
+    .hud{
+      position:fixed; top:0; left:0; right:0;
+      min-height:74px;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      padding:10px 14px;
+      background: rgba(5,7,12,.78);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--line);
+      z-index:20;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      padding:6px 10px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      background: rgba(255,255,255,.03);
+      box-shadow: 0 0 0 2px rgba(255,210,124,.08) inset;
+      max-width: 34vw;
+      min-width: 240px;
+      flex: 0 1 auto;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:50%;
+      background: var(--amber);
+      box-shadow: 0 0 0 3px rgba(255,210,124,.15);
+      flex: 0 0 auto;
+    }
+    .brandtext{min-width:0}
+    .brandtext .t{
+      font-weight:900; letter-spacing:.7px; font-size:.86rem;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .brandtext .s{color:var(--muted); font-size:.78rem; letter-spacing:.2px}
+
+    .nav{
+      display:flex; gap:8px; flex-wrap:wrap;
+      align-items:center;
+      justify-content:center;
+      flex: 1 1 auto;
+      max-width: 52vw;
+    }
+    .btn{
+      border:1px solid rgba(255,255,255,.25);
+      background: rgba(0,0,0,.22);
+      color:var(--ink);
+      padding:8px 10px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:900;
+      letter-spacing:.4px;
+      user-select:none;
+      font-size:.78rem;
+      white-space:nowrap;
+    }
+    .btn:hover{border-color: rgba(255,210,124,.55)}
+    .btn.active{
+      border-color: rgba(124,196,255,.65);
+      box-shadow: 0 0 0 3px rgba(124,196,255,.12) inset;
+    }
+    .btn.primary{
+      border-color: rgba(124,196,255,.55);
+      box-shadow: 0 0 0 3px rgba(124,196,255,.12) inset;
+    }
+
+    .hudright{
+      display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;
+      flex: 0 0 auto;
+      min-width: 220px;
+    }
+    .badge{
+      display:inline-block;
+      padding:3px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.20);
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+      font-size:.78rem;
+      letter-spacing:.3px;
+    }
+
+    /* Slide canvas */
+    .stage{
+      position:fixed;
+      top:74px; left:0; right:0; bottom:0;
+      padding:14px;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .slide{
+      width:min(1180px, calc(100vw - 28px));
+      height:min(690px, calc(100vh - 74px - 28px));
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.025));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:14px;
+      display:none;
+      overflow:hidden; /* keep to one screen */
+      position:relative;
+    }
+    .slide.active{display:block}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:12px;
+      height:100%;
+    }
+    @media (max-width: 980px){
+      /* On small screens, allow scrolling to keep usability */
+      body{overflow:auto}
+      .slide{height:auto; min-height: calc(100vh - 74px - 28px); overflow:auto}
+      .grid{grid-template-columns:1fr}
+      .brand{max-width: 100%}
+      .nav{max-width: 100%}
+    }
+
+    /* Panels */
+    .panel{
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: 14px;
+      padding:12px;
+      overflow:hidden;
+    }
+    h1{
+      margin:0 0 10px 0;
+      font-size:1.16rem;
+      letter-spacing:.9px;
+    }
+    h2{margin:6px 0 8px 0; font-size:0.95rem; letter-spacing:.7px; color: var(--amber)}
+    h3{margin:6px 0 6px 0; font-size:0.9rem; letter-spacing:.6px; color: var(--pip2)}
+    .small{color:var(--muted); font-size:.86rem; line-height:1.35}
+    ul{margin:6px 0 10px 18px}
+    li{margin:4px 0}
+    hr{border:0; border-top:1px dashed rgba(255,255,255,.18); margin:10px 0}
+
+    .kpi{
+      border-left:4px solid var(--pip);
+      padding:10px 10px;
+      border-radius:12px;
+      background: rgba(124,196,255,.07);
+      margin:8px 0;
+      font-size:.92rem;
+      line-height:1.35;
+    }
+    .kpi.warn{border-left-color: var(--amber); background: rgba(255,210,124,.08)}
+    .kpi.good{border-left-color: var(--pip2); background: rgba(169,255,177,.07)}
+
+    /* Teacher notes (toggle) */
+    .tn{
+      display:none;
+      border-left:4px solid rgba(255,210,124,.9);
+      background: rgba(255,210,124,.08);
+      padding:10px 10px;
+      border-radius:12px;
+      margin:10px 0 0;
+      font-size:.86rem;
+      line-height:1.35;
+    }
+    .tn h3{color: var(--amber); margin:0 0 6px 0; font-size:.88rem}
+    .tn ul{margin:6px 0 0 18px}
+    body.show-teacher .tn{display:block}
+
+    /* Images */
+    figure{
+      margin:0;
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:14px;
+      background: rgba(255,255,255,.02);
+      padding:10px;
+    }
+    figure img{width:100%; height:auto; border-radius:12px; display:block}
+    figcaption{margin-top:8px; color:var(--muted); font-size:.82rem; line-height:1.35}
+
+    /* Timer */
+    .timerrow{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px; flex-wrap:wrap;
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:14px;
+      padding:10px;
+      background: linear-gradient(90deg, rgba(124,196,255,.10), rgba(255,210,124,.06));
+      margin:10px 0 8px;
+    }
+    .time{
+      font-variant-numeric: tabular-nums;
+      font-size:1.55rem;
+      font-weight:900;
+      letter-spacing:1px;
+    }
+
+    /* Bottom hint */
+    .hint{
+      position:fixed;
+      left:14px; right:14px;
+      bottom:10px;
+      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      color:var(--muted);
+      font-size:.78rem;
+      pointer-events:none;
+      z-index:15;
+    }
+    .hint .kbd{
+      border:1px solid rgba(255,255,255,.20);
+      border-radius:8px;
+      padding:2px 8px;
+      background: rgba(255,255,255,.04);
+      color:var(--ink);
+      font-weight:900;
+    }
+
+    /* Progress */
+    .progress{
+      position:absolute; left:0; right:0; bottom:0;
+      height:6px;
+      background: rgba(255,255,255,.06);
+      border-radius: 0 0 var(--radius) var(--radius);
+      overflow:hidden;
+    }
+    .progress > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(124,196,255,.9), rgba(255,210,124,.8));
+    }
+
+    .slidelabel{
+      position:absolute; top:12px; right:12px;
+      font-size:.78rem; color:var(--muted);
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.22);
+      border-radius:999px;
+      padding:3px 10px;
+      letter-spacing:.4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div class="brand" title="Belmont City College style Monroe Board: Do Now • Lesson Aim • Agenda • Vocabulary • Homework/Reminders">
+      <span class="dot"></span>
+      <div class="brandtext">
+        <div class="t">VAULT-READY LESSON — DYSTOPIA SHORT ANSWER</div>
+        <div class="s" id="slideTitle">DO NOW</div>
+      </div>
+    </div>
+
+    <!-- BUTTON NAV (jump to any slide) -->
+    <div class="nav" id="navButtons">
+      <!-- injected by JS to keep labels + slide indices in sync -->
+    </div>
+
+    <div class="hudright">
+      <span class="badge" id="counter">1 / 8</span>
+      <button class="btn" id="teacherBtn" title="Toggle teacher notes (T)">TEACHER NOTES: OFF</button>
+      <button class="btn primary" id="fullscreenBtn" title="Fullscreen (F)">FULLSCREEN</button>
+    </div>
+  </div>
+
+  <div class="stage">
+
+    <!-- Slide 1: Do Now -->
+    <section class="slide active" data-nav="Do Now" data-title="DO NOW">
+      <div class="slidelabel">MONROE BOARD</div>
+      <div class="grid">
+        <div class="panel">
+          <h1>DO NOW: DYSTOPIA SNAP SORT (5 MIN)</h1>
+
+          <div class="timerrow">
+            <div>
+              <div class="small">Timer</div>
+              <div class="time" id="time">05:00</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap">
+              <button class="btn" onclick="startTimer()">START</button>
+              <button class="btn" onclick="pauseTimer()">PAUSE</button>
+              <button class="btn" onclick="resetTimer()">RESET</button>
+            </div>
+          </div>
+
+          <h2>STUDENT INSTRUCTIONS</h2>
+          <ol style="margin:6px 0 10px 18px">
+            <li>Look at the image.</li>
+            <li>Write <strong>2 dystopian ideas</strong> you can see.</li>
+            <li>Write <strong>1 technique</strong> creating that idea.</li>
+            <li>Write <strong>1 viewer effect</strong> (emotion / reaction).</li>
+          </ol>
+
+          <div class="kpi warn"><strong>Reminder:</strong> Don’t retell plot. Explain how the image creates meaning.</div>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>At 0:30 say: “Two ideas, one technique, one effect.”</li>
+              <li>At 4:30 say: “Finish the sentence you’re on.”</li>
+              <li>Share out: 3 students (idea + technique). You model “positions the viewer…”</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>PRACTICE IMAGE (Creative Commons)</h2>
+          <figure>
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Overgrown%20city%2C%20post-apocalyptic.jpg" alt="Overgrown city, post-apocalyptic">
+            <figcaption>
+              Prompt: “What happened to people?” “What does nature taking over suggest?”
+              <br>Source: <a href="https://commons.wikimedia.org/wiki/File:Overgrown_city,_post-apocalyptic.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>
+            </figcaption>
+          </figure>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>If stuck: force a choice — “collapse” or “scarcity”. Then “setting” or “lighting”.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="progress"><div></div></div>
+    </section>
+
+    <!-- Slide 2: Lesson Aim -->
+    <section class="slide" data-nav="Lesson Aim" data-title="LESSON AIM">
+      <div class="slidelabel">MONROE BOARD</div>
+      <div class="grid">
+        <div class="panel">
+          <h1>LESSON AIM</h1>
+          <div class="kpi">
+            <strong>I can</strong> write a <strong>100–200 word</strong> short answer explaining how <strong>visual language</strong>
+            conveys <strong>dystopian ideas</strong> in an image/still.
+          </div>
+
+          <h2>SUCCESS CRITERIA</h2>
+          <ul>
+            <li>Name a dystopian idea (control / scarcity / collapse / etc.)</li>
+            <li>Use specific evidence from the image (2–3 details)</li>
+            <li>Explain 1–2 visual techniques (how they create meaning)</li>
+            <li>Include viewer effect (“positions the viewer to…”) + tie-back</li>
+          </ul>
+
+          <div class="kpi.good">
+            <strong>Word count hack:</strong> Aim for <strong>7–10 sentences</strong>. Analysis beats description.
+          </div>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>Read the aim aloud together. Get students to point at the key verbs: “explain” and “conveys”.</li>
+              <li>Make students keep the image as “evidence” — no plot retell.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>TEXT LINKS (accessibility)</h2>
+          <ul>
+            <li><em>Fallout</em>: safe vault vs dangerous wasteland</li>
+            <li><em>Waterworld</em>: scarcity, survival, barter</li>
+            <li><em>Terminator Salvation</em>: threat, destruction, machines</li>
+          </ul>
+          <hr>
+          <h2>DYSTOPIAN IDEAS (pick 1–2)</h2>
+          <div class="small">control • surveillance • scarcity • collapse • inequality • danger • isolation • dehumanisation</div>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>Support: restrict options to 4 ideas only (collapse, scarcity, danger, control).</li>
+              <li>Core/extend: allow 2 ideas, but keep the response to 200 words.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="progress"><div></div></div>
+    </section>
+
+    <!-- Slide 3: Agenda -->
+    <section class="slide" data-nav="Agenda" data-title="LESSON AGENDA">
+      <div class="slidelabel">MONROE BOARD</div>
+      <div class="grid">
+        <div class="panel">
+          <h1>LESSON AGENDA</h1>
+
+          <h2>SEQUENCE</h2>
+          <ul>
+            <li><strong>1.</strong> Do Now (5 min)</li>
+            <li><strong>2.</strong> Unpack the question (what does “visual language” mean?)</li>
+            <li><strong>3.</strong> Learn the SWAT structure (short answer recipe)</li>
+            <li><strong>4.</strong> Model + deconstruct a sample answer</li>
+            <li><strong>5.</strong> Students write (independent / pair support)</li>
+            <li><strong>6.</strong> Quick feedback check (tick the success criteria)</li>
+          </ul>
+
+          <div class="kpi">
+            <strong>Monroe Board note:</strong> This follows the flow — warmup → aim → agenda → vocab → lesson task → reminders.
+          </div>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>Keep the agenda visible while students write (reduces “what are we doing?” questions).</li>
+              <li>Use “Step 3: SWAT” as your reset phrase if students drift.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>WHAT YOU’LL PRODUCE TODAY</h2>
+          <div class="kpi.good">
+            <strong>Output:</strong> 1 short answer (100–200 words) based on a dystopian still image.
+          </div>
+          <h2>CHECKLIST</h2>
+          <ul>
+            <li>✅ Dystopian idea named</li>
+            <li>✅ Evidence (2–3 details)</li>
+            <li>✅ Technique(s) explained (how it creates meaning)</li>
+            <li>✅ Viewer effect</li>
+            <li>✅ Tie-back sentence</li>
+          </ul>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>For low ability: print the checklist and have students tick it before submission.</li>
+              <li>For quick marking: underline technique words and circle dystopian ideas.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="progress"><div></div></div>
+    </section>
+
+    <!-- Slide 4: Vocabulary -->
+    <section class="slide" data-nav="Vocabulary" data-title="VOCABULARY">
+      <div class="slidelabel">MONROE BOARD</div>
+      <div class="grid">
+        <div class="panel">
+          <h1>VOCABULARY (today’s focus)</h1>
+
+          <h2>1) JUXTAPOSITION</h2>
+          <div class="small"><strong>Meaning:</strong> placing two contrasting things side-by-side to highlight difference.</div>
+          <div class="kpi">Starter: “The juxtaposition between ____ and ____ suggests ____.”</div>
+
+          <hr>
+
+          <h2>2) SYMBOLISM</h2>
+          <div class="small"><strong>Meaning:</strong> an object/shape/colour represents a bigger idea.</div>
+          <div class="kpi">Starter: “The ____ symbolises ____ which reinforces ____.”</div>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>Keep vocab to 1–2 words (as you do). These two work across Fallout/Waterworld/Terminator.</li>
+              <li>Support: students only use ONE of the vocab words in their response.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>VISUAL LANGUAGE QUICK LIST</h2>
+          <div class="small">If students need choices:</div>
+          <ul>
+            <li>setting</li>
+            <li>lighting</li>
+            <li>colour</li>
+            <li>framing</li>
+            <li>angle</li>
+            <li>props/costume</li>
+            <li>symbolism</li>
+            <li>juxtaposition</li>
+          </ul>
+
+          <div class="kpi warn"><strong>Rule:</strong> Name technique → evidence → meaning → viewer effect.</div>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>Do a 60-second “spot it” round: students point to one example of juxtaposition/symbolism in the image.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="progress"><div></div></div>
+    </section>
+
+    <!-- Slide 5: SWAT method -->
+    <section class="slide" data-nav="How to Write" data-title="HOW TO WRITE (SWAT)">
+      <div class="slidelabel">WRITING</div>
+      <div class="grid">
+        <div class="panel">
+          <h1>HOW TO WRITE: SWAT (100–200 WORDS)</h1>
+
+          <div class="kpi.good">
+            <strong>Word count target:</strong> 7–10 sentences. If under 100 words, add a second technique sentence.
+          </div>
+
+          <h2>SWAT STRUCTURE</h2>
+          <ul>
+            <li><strong>S</strong> — Statement: dystopian idea + claim (1 sentence)</li>
+            <li><strong>W</strong> — What we see: evidence (1–2 sentences)</li>
+            <li><strong>A</strong> — Analysis: technique(s) + meaning + viewer effect (3–5 sentences)</li>
+            <li><strong>T</strong> — Tie-back: link to dystopian message (1 sentence)</li>
+          </ul>
+
+          <hr>
+
+          <h2>SENTENCE STARTERS</h2>
+          <ul>
+            <li>S: “This scene conveys a dystopian world where <strong>_____</strong>.”</li>
+            <li>W: “We see <strong>_____</strong>, including <strong>_____</strong>.”</li>
+            <li>A: “The <strong>(technique)</strong> suggests <strong>_____</strong>.”</li>
+            <li>A: “This positions the viewer to feel <strong>_____</strong> because <strong>_____</strong>.”</li>
+            <li>T: “Overall, the visual language highlights <strong>_____</strong> in dystopian societies.”</li>
+          </ul>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>Write S/W/A/T on the board and build a class paragraph together.</li>
+              <li>If students over-describe: ask “So what?” → force meaning.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>TECHNIQUE MENU (choose 1–2)</h2>
+          <div class="small">Pick what you can SEE clearly.</div>
+          <ul>
+            <li><strong>Setting</strong> (ruins, wasteland, flooding)</li>
+            <li><strong>Lighting</strong> (harsh shadows, dim, glare)</li>
+            <li><strong>Colour</strong> (washed out, cold, monotone)</li>
+            <li><strong>Framing</strong> (trapped, small, boxed in)</li>
+            <li><strong>Angle</strong> (high = powerless; low = powerful)</li>
+            <li><strong>Symbolism</strong> (objects/shapes represent ideas)</li>
+            <li><strong>Juxtaposition</strong> (safe vs unsafe; clean vs ruined)</li>
+          </ul>
+
+          <div class="kpi"><strong>Gold rule:</strong> Name technique → evidence → meaning → viewer effect.</div>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>Support: restrict to 1 technique only.</li>
+              <li>Core: insist on “positions the viewer…” sentence.</li>
+              <li>Extend: allow a comparison sentence (one sentence only).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="progress"><div></div></div>
+    </section>
+
+    <!-- Slide 6: Model -->
+    <section class="slide" data-nav="Model" data-title="MODEL RESPONSE">
+      <div class="slidelabel">MODEL</div>
+      <div class="grid">
+        <div class="panel">
+          <h1>MODEL RESPONSE (≈160 WORDS)</h1>
+          <div class="panel" style="margin-top:8px">
+            <p style="margin:0; font-size:.92rem; line-height:1.4">
+              This scene conveys a dystopian world where survival is uncertain and the outside environment is hostile.
+              We see a lone figure stepping from a bright, controlled interior into a harsh, damaged landscape filled with debris and empty space.
+              The <strong>juxtaposition</strong> between the clean doorway and the ruined world outside highlights the loss of safety and stability, suggesting society has collapsed.
+              In addition, the <strong>framing</strong> forms a skull-like shape around the character, which works as <strong>symbolism</strong> for death and danger.
+              This positions the viewer to feel anxious because the character appears small and exposed, surrounded by visual reminders that life is cheap in this world.
+              Overall, the scene’s visual choices emphasise dystopian ideas of collapse, threat, and the fragile line between safety and destruction.
+            </p>
+          </div>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>Live highlight: technique words vs dystopian ideas.</li>
+              <li>Ask: “Where is the viewer effect?” If missing, add one sentence.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>DECONSTRUCT (S/W/A/T)</h2>
+          <ul>
+            <li><strong>S:</strong> idea + claim (sentence 1)</li>
+            <li><strong>W:</strong> evidence (sentence 2)</li>
+            <li><strong>A1:</strong> juxtaposition → meaning → collapse</li>
+            <li><strong>A2:</strong> framing/symbolism → meaning → danger</li>
+            <li><strong>Effect:</strong> “positions the viewer…”</li>
+            <li><strong>T:</strong> tie-back sentence</li>
+          </ul>
+
+          <div class="kpi.warn"><strong>Shortcut:</strong> Copy the structure. Replace evidence + techniques.</div>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>Support: keep only one technique (juxtaposition OR framing).</li>
+              <li>Extend: add lighting/colour as a third technique (1 sentence).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="progress"><div></div></div>
+    </section>
+
+    <!-- Slide 7: Practice -->
+    <section class="slide" data-nav="Practice" data-title="PRACTICE TASK">
+      <div class="slidelabel">ACTION</div>
+      <div class="grid">
+        <div class="panel">
+          <h1>INDEPENDENT PRACTICE (15–25 MIN)</h1>
+
+          <h2>STUDENT TASK</h2>
+          <ol style="margin:6px 0 10px 18px">
+            <li>Choose one image (right).</li>
+            <li>Circle/label <strong>3 details</strong> as evidence.</li>
+            <li>Pick <strong>1 technique</strong> (Support) or <strong>2</strong> (Core/Extend).</li>
+            <li>Write <strong>100–200 words</strong> using SWAT.</li>
+          </ol>
+
+          <div class="kpi.good"><strong>Check:</strong> Did you explain HOW the technique creates meaning?</div>
+
+          <h2>DIFFERENTIATION</h2>
+          <ul>
+            <li><strong>Support:</strong> 1 technique • 6–7 sentences • use starters</li>
+            <li><strong>Core:</strong> 2 techniques • 8–10 sentences • include “positions the viewer…”</li>
+            <li><strong>Extend:</strong> add 1 comparison sentence (Fallout / Waterworld / Terminator)</li>
+          </ul>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>Circulate script: “What’s your dystopian idea?” then “Which technique shows it?”</li>
+              <li>Fast feedback stamp: ✅ idea ✅ evidence ✅ technique explained ✅ tie-back.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>PRACTICE IMAGES (CC)</h2>
+          <div class="small">Choose one only (to keep focus).</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:10px">
+            <figure>
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Overgrown%20city%2C%20post-apocalyptic.jpg" alt="Overgrown city">
+              <figcaption><strong>A:</strong> collapse / abandonment</figcaption>
+            </figure>
+            <figure>
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cracked%20earth%20after%20prolonged%20drought.%202020.jpg" alt="Cracked earth drought">
+              <figcaption><strong>B:</strong> scarcity</figcaption>
+            </figure>
+            <figure>
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Industrial%20Wasteland%20As%20Parking%20Lots.jpg" alt="Industrial wasteland">
+              <figcaption><strong>C:</strong> damage / dehumanisation</figcaption>
+            </figure>
+          </div>
+          <div class="small" style="margin-top:8px">
+            Sources:
+            <a href="https://commons.wikimedia.org/wiki/File:Overgrown_city,_post-apocalyptic.jpg" target="_blank" rel="noopener">A</a> •
+            <a href="https://commons.wikimedia.org/wiki/File:Cracked_earth_after_prolonged_drought._2020.jpg" target="_blank" rel="noopener">B</a> •
+            <a href="https://commons.wikimedia.org/wiki/File:Industrial_Wasteland_As_Parking_Lots.jpg" target="_blank" rel="noopener">C</a>
+          </div>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>If needed, assign images to groups to reduce choice overload.</li>
+              <li>Require students to underline their technique words before handing in.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="progress"><div></div></div>
+    </section>
+
+    <!-- Slide 8: Homework / Reminders -->
+    <section class="slide" data-nav="Homework/Reminders" data-title="HOMEWORK / REMINDERS">
+      <div class="slidelabel">MONROE BOARD</div>
+      <div class="grid">
+        <div class="panel">
+          <h1>HOMEWORK / REMINDERS</h1>
+
+          <div class="kpi">
+            <strong>Homework:</strong> Usually none. (We’re working in-class.)
+          </div>
+
+          <h2>ONGOING TASK REMINDERS</h2>
+          <ul>
+            <li>Save today’s short answer (you can reuse the structure later).</li>
+            <li>Keep your list of dystopian ideas + technique examples.</li>
+            <li>Bring your assessment planning / booklet next lesson.</li>
+          </ul>
+
+          <div class="kpi.good">
+            <strong>Exit check:</strong> Circle your technique words and underline your dystopian idea.
+          </div>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>Use this slide as a calm close and a quick pack-up routine.</li>
+              <li>If students have an assessment: replace the bullet list with your task checkpoints.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>QUICK RE-CAP (students)</h2>
+          <ul>
+            <li><strong>Idea:</strong> What dystopian message is shown?</li>
+            <li><strong>Evidence:</strong> What can I point to in the image?</li>
+            <li><strong>Technique:</strong> How does the image create meaning?</li>
+            <li><strong>Effect:</strong> How am I positioned to feel?</li>
+            <li><strong>Tie-back:</strong> What does this say about society?</li>
+          </ul>
+
+          <div class="kpi.warn">
+            <strong>Most common mistake:</strong> naming techniques without explaining meaning.
+          </div>
+
+          <div class="tn">
+            <h3>Teacher notes</h3>
+            <ul>
+              <li>Ask 2 students to read one strong sentence aloud (preferably their “effect” sentence).</li>
+              <li>End on: “Next lesson we’ll apply the same structure to a new dystopian image.”</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="progress"><div></div></div>
+    </section>
+
+  </div>
+
+  <div class="hint">
+    <span>
+      Jump buttons (top) • <span class="kbd">T</span> teacher notes • <span class="kbd">F</span> fullscreen •
+      Optional: <span class="kbd">←</span>/<span class="kbd">→</span> or <span class="kbd">Space</span>
+    </span>
+    <span class="badge" id="status">READY</span>
+  </div>
+
+  <script>
+    // Slides
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const slideTitleEl = document.getElementById('slideTitle');
+    const counterEl = document.getElementById('counter');
+    const teacherBtn = document.getElementById('teacherBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const statusEl = document.getElementById('status');
+    const navButtonsEl = document.getElementById('navButtons');
+
+    let index = 0;
+
+    function updateProgress(){
+      const pct = ((index + 1) / slides.length) * 100;
+      slides.forEach((s) => {
+        const bar = s.querySelector('.progress > div');
+        if(bar) bar.style.width = pct + '%';
+      });
+    }
+
+    function show(i){
+      index = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, k) => s.classList.toggle('active', k === index));
+
+      const title = slides[index].dataset.title || `Slide ${index+1}`;
+      slideTitleEl.textContent = title;
+      counterEl.textContent = `${index+1} / ${slides.length}`;
+      statusEl.textContent = `SLIDE ${index+1}`;
+
+      // Update nav button active states
+      const btns = Array.from(navButtonsEl.querySelectorAll('button'));
+      btns.forEach((b, bi) => b.classList.toggle('active', bi === index));
+
+      updateProgress();
+    }
+
+    // Build jump nav buttons (one per slide)
+    function buildNav(){
+      navButtonsEl.innerHTML = "";
+      slides.forEach((s, i) => {
+        const label = s.dataset.nav || `Slide ${i+1}`;
+        const b = document.createElement('button');
+        b.className = 'btn';
+        b.textContent = label.toUpperCase();
+        b.addEventListener('click', () => show(i));
+        navButtonsEl.appendChild(b);
+      });
+    }
+
+    // Teacher notes toggle
+    function toggleTeacher(){
+      document.body.classList.toggle('show-teacher');
+      const on = document.body.classList.contains('show-teacher');
+      teacherBtn.textContent = `TEACHER NOTES: ${on ? 'ON' : 'OFF'}`;
+      statusEl.textContent = on ? 'TEACHER ON' : `SLIDE ${index+1}`;
+    }
+    teacherBtn.addEventListener('click', toggleTeacher);
+
+    // Fullscreen
+    function toggleFullscreen(){
+      if(!document.fullscreenElement){
+        document.documentElement.requestFullscreen?.();
+        statusEl.textContent = 'FULLSCREEN';
+      } else {
+        document.exitFullscreen?.();
+        statusEl.textContent = `SLIDE ${index+1}`;
+      }
+    }
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+    // Optional keyboard navigation (still supported)
+    window.addEventListener('keydown', (e) => {
+      const tag = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toLowerCase() : '';
+      const typing = ['input','textarea','select','button'].includes(tag);
+      if(typing) return;
+
+      if(e.key.toLowerCase() === 't'){
+        toggleTeacher();
+        return;
+      }
+      if(e.key.toLowerCase() === 'f'){
+        toggleFullscreen();
+        return;
+      }
+
+      if(e.code === 'ArrowRight' || e.code === 'PageDown' || e.code === 'Space'){
+        e.preventDefault();
+        show(index + 1);
+      } else if(e.code === 'ArrowLeft' || e.code === 'PageUp'){
+        e.preventDefault();
+        show(index - 1);
+      }
+    });
+
+    // --- Timer (Slide 1) ---
+    let totalSeconds = 5 * 60;
+    let timer = null;
+    const timeEl = document.getElementById("time");
+
+    function render(){
+      if(!timeEl) return;
+      const m = String(Math.floor(totalSeconds/60)).padStart(2,'0');
+      const s = String(totalSeconds%60).padStart(2,'0');
+      timeEl.textContent = `${m}:${s}`;
+    }
+    function startTimer(){
+      if(timer) return;
+      statusEl.textContent = 'TIMER RUNNING';
+      timer = setInterval(()=>{
+        if(totalSeconds > 0){
+          totalSeconds--;
+          render();
+        } else {
+          clearInterval(timer);
+          timer = null;
+          statusEl.textContent = 'TIME!';
+          alert("Time! Move to Lesson Aim / Agenda.");
+        }
+      }, 1000);
+    }
+    function pauseTimer(){
+      if(timer){
+        clearInterval(timer);
+        timer = null;
+        statusEl.textContent = 'TIMER PAUSED';
+      }
+    }
+    function resetTimer(){
+      pauseTimer();
+      totalSeconds = 5 * 60;
+      render();
+      statusEl.textContent = 'TIMER RESET';
+    }
+    window.startTimer = startTimer;
+    window.pauseTimer = pauseTimer;
+    window.resetTimer = resetTimer;
+
+    // Init
+    buildNav();
+    render();
+    show(0);
+    teacherBtn.textContent = 'TEACHER NOTES: OFF';
+  </script>
+</body>
+</html>
